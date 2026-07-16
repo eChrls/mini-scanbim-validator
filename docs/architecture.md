@@ -124,3 +124,12 @@ bim-processing-platform/
 │
 └── datasets/
 └── demo-small/
+
+| Carpeta          | Pregunta que responde                    |
+| ---------------- | ---------------------------------------- |
+| `apps`           | ¿Qué aplicaciones tiene el sistema?      |
+| `workers`        | ¿Qué procesos trabajan en segundo plano? |
+| `packages`       | ¿Qué código compartimos?                 |
+| `docs`           | ¿Cómo funciona el sistema?               |
+| `datasets`       | ¿Con qué datos hacemos pruebas?          |
+| `infrastructure` | ¿Cómo se ejecuta y despliega?            |
