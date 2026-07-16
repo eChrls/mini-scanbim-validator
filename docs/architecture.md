@@ -90,3 +90,37 @@
 - nube Potree
 - resultado coloreado
 - métricas y herramientas 3D
+
+# Estructura del proyecto
+
+bim-processing-platform/
+│
+├── README.md
+│
+├── docs/
+│ ├── architecture.md
+│ ├── angular-notes.md
+│ ├── react-viewer-notes.md
+│ ├── node-api-notes.md
+│ ├── python-worker-notes.md
+│ ├── database-notes.md
+│ └── aws-notes.md
+│
+├── apps/
+│ ├── web-angular/
+│ ├── viewer-react/
+│ └── api-node/
+│
+├── workers/
+│ └── processor-python/
+│
+├── infrastructure/
+│ ├── docker/
+│ └── aws/
+│
+├── packages/
+│ ├── api-contracts/
+│ └── shared-config/
+│
+└── datasets/
+└── demo-small/
