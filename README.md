@@ -239,3 +239,7 @@ Se priorizará:
 4. Gestión de errores.
 5. Documentación.
 6. Diseño visual.
+
+## Herramientas internas
+
+- `tools/training-roadmap`: guía interactiva de formación y seguimiento del desarrollo. No forma parte del runtime del MVP.
