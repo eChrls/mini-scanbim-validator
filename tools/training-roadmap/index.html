@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calendario interactivo de formación y proyecto para ScanBIM Validator.">
+  <title>ScanBIM Validator · Roadmap</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="brand-mark" aria-hidden="true">SB</span>
+      <div>
+        <strong>ScanBIM Validator</strong>
+      <span>Roadmap · 14 julio — 31 agosto 2026</span>
+      </div>
+    </div>
+    <div class="topbar__actions">
+      <button class="button button--ghost" id="expandAllBtn" type="button">Abrir semana</button>
+      <button class="button button--ghost" id="exportBtn" type="button">Exportar progreso</button>
+      <label class="button button--ghost file-button" for="importInput">Importar progreso</label>
+      <input id="importInput" type="file" accept="application/json" hidden>
+      <button class="button button--danger-ghost" id="resetBtn" type="button">Reiniciar</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegación principal">
+      <nav class="nav-tabs">
+        <button class="nav-tab is-active" data-view="calendar" type="button">
+          <span aria-hidden="true">▦</span> Calendario
+        </button>
+        <button class="nav-tab" data-view="architecture" type="button">
+          <span aria-hidden="true">◇</span> Arquitectura
+        </button>
+        <button class="nav-tab" data-view="tests" type="button">
+          <span aria-hidden="true">✓</span> Pruebas
+        </button>
+        <button class="nav-tab" data-view="resources" type="button">
+          <span aria-hidden="true">↗</span> Recursos
+        </button>
+      </nav>
+
+      <section class="sidebar-card">
+        <span class="eyebrow">Regla de trabajo</span>
+        <p>El agente implementa. Tú defines, revisas, pruebas y explicas.</p>
+      </section>
+
+      <section class="sidebar-card sidebar-card--accent">
+        <span class="eyebrow">Fecha crítica</span>
+        <strong>21 de agosto</strong>
+        <p>MVP local end-to-end.</p>
+      </section>
+
+      <section class="sidebar-card">
+        <span class="eyebrow">Última meta</span>
+        <strong>31 de agosto</strong>
+        <p>Release v0.1.0 documentada.</p>
+      </section>
+    </aside>
+
+    <main id="main" class="main-content">
+      <section id="view-calendar" class="view is-active" aria-labelledby="calendarTitle">
+        <div class="hero">
+          <div class="hero__copy">
+            <span class="eyebrow">Plan intensivo · 35 jornadas laborables</span>
+            <h1 id="calendarTitle">Formación y proyecto, coordinados día a día</h1>
+            <p>2 horas de formación y 3 horas de proyecto de lunes a viernes. Cada jornada incluye instrucciones, recursos, entregables, criterios de terminado y prompt para agente IA.</p>
+          </div>
+          <div class="hero__status" id="todayStatus"></div>
+        </div>
+
+        <section class="stats-grid" aria-label="Resumen del plan">
+          <article class="stat-card">
+            <span>Días laborables</span>
+            <strong>35</strong>
+            <small>14 jul — 31 ago</small>
+          </article>
+          <article class="stat-card stat-card--formation">
+            <span>Formación</span>
+            <strong>70 h</strong>
+            <small>2 h por jornada</small>
+          </article>
+          <article class="stat-card stat-card--project">
+            <span>Proyecto</span>
+            <strong>105 h</strong>
+            <small>3 h por jornada</small>
+          </article>
+          <article class="stat-card">
+            <span>Progreso total</span>
+            <strong id="totalProgressText">0%</strong>
+            <div class="progress" aria-hidden="true"><span id="totalProgressBar"></span></div>
+          </article>
+        </section>
+
+        <section class="toolbar" aria-label="Filtros del calendario">
+          <label class="search-field">
+            <span class="sr-only">Buscar tareas</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Buscar tarea, tecnología o entregable…">
+          </label>
+          <label>
+            <span class="sr-only">Filtrar por semana</span>
+            <select id="weekFilter">
+              <option value="all">Todas las semanas</option>
+            </select>
+          </label>
+          <label>
+            <span class="sr-only">Filtrar por estado</span>
+            <select id="statusFilter">
+              <option value="all">Todos los estados</option>
+              <option value="pending">Pendiente</option>
+              <option value="partial">En progreso</option>
+              <option value="done">Completado</option>
+            </select>
+          </label>
+          <button class="button button--primary" id="todayBtn" type="button">Ir a hoy</button>
+        </section>
+
+        <div class="legend" aria-label="Leyenda">
+          <span><i class="legend-dot legend-dot--formation"></i> Formación · 2 h</span>
+          <span><i class="legend-dot legend-dot--project"></i> Proyecto · 3 h</span>
+          <span><i class="legend-dot legend-dot--milestone"></i> Hito semanal</span>
+        </div>
+
+        <div id="calendarRoot" class="calendar-root"></div>
+        <p id="emptyState" class="empty-state" hidden>No hay jornadas que coincidan con los filtros.</p>
+      </section>
+
+      <section id="view-architecture" class="view" aria-labelledby="architectureTitle">
+        <div class="section-heading">
+          <span class="eyebrow">Contexto global</span>
+          <h1 id="architectureTitle">Arquitectura y alcance del MVP</h1>
+          <p>La referencia que debe guiar todas las decisiones del calendario.</p>
+        </div>
+        <div id="architectureRoot"></div>
+      </section>
+
+      <section id="view-tests" class="view" aria-labelledby="testsTitle">
+        <div class="section-heading">
+          <span class="eyebrow">Definición de terminado</span>
+          <h1 id="testsTitle">Pruebas mínimas obligatorias</h1>
+          <p>No se dejan para el final: aparecen integradas en las jornadas correspondientes.</p>
+        </div>
+        <div id="testsRoot" class="tests-grid"></div>
+      </section>
+
+      <section id="view-resources" class="view" aria-labelledby="resourcesTitle">
+        <div class="section-heading">
+          <span class="eyebrow">Biblioteca documental</span>
+          <h1 id="resourcesTitle">Cursos y documentación oficial</h1>
+          <p>Los enlaces también aparecen dentro de cada jornada, filtrados por relevancia.</p>
+        </div>
+        <label class="search-field resources-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="resourceSearch" type="search" placeholder="Buscar Angular, IFC, Potree, AWS…">
+        </label>
+        <div id="resourcesRoot" class="resources-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="promptDialog" class="prompt-dialog">
+    <form method="dialog" class="prompt-dialog__header">
+      <div>
+        <span class="eyebrow">Prompt de contexto e instrucciones</span>
+        <h2 id="promptDialogTitle">Prompt para agente IA</h2>
+      </div>
+      <button class="icon-button" aria-label="Cerrar" value="cancel">×</button>
+    </form>
+    <textarea id="promptText" readonly></textarea>
+    <div class="prompt-dialog__footer">
+      <span id="copyStatus" aria-live="polite"></span>
+      <button class="button button--primary" id="copyPromptBtn" type="button">Copiar prompt</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
