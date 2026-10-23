@@ -1,0 +1,4 @@
+.env
+**/.env
+apps/node/dist/
+apps/node/node_modules/

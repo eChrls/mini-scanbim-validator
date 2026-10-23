@@ -9,6 +9,7 @@ RUN npm install
 
 COPY tsconfig.json ./
 COPY src ./src
+COPY migrations ./migrations
 
 EXPOSE 3000
 

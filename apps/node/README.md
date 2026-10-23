@@ -4,7 +4,7 @@ Base de la API REST de `mini-ScanBIM-validator`.
 
 La API se ejecuta dentro de Docker durante el desarrollo local. PostgreSQL y MinIO también se ejecutan en Docker y Angular, React Viewer y Python Worker se incorporarán en fases posteriores.
 
-En esta fase solo expone el healthcheck. No contiene lógica de negocio, acceso a PostgreSQL o MinIO, autenticación, procesamiento ni logging avanzado.
+En esta fase expone el healthcheck y el primer recurso del dominio: `Project`. No contiene uploads, jobs, acceso a MinIO, autenticación, procesamiento ni logging avanzado.
 
 ## Requisitos
 
@@ -15,7 +15,7 @@ En esta fase solo expone el healthcheck. No contiene lógica de negocio, acceso 
 Copy-Item .env.example .env
 ```
 
-Las variables de PostgreSQL y MinIO están documentadas como preparación para fases posteriores, pero todavía no se utilizan para abrir conexiones.
+Las variables de PostgreSQL se utilizan para abrir la conexión de infraestructura. Las variables de MinIO siguen reservadas para fases posteriores.
 
 ## Ejecución con Docker
 
@@ -68,7 +68,7 @@ MinIO      → host minio, puerto 9000
 API Node   → host api-node, puerto 3000
 ```
 
-Compose inyecta estos nombres mediante variables de entorno. En esta fase la API solo los recibe; todavía no abre conexiones a PostgreSQL ni MinIO.
+Compose inyecta estos nombres mediante variables de entorno. `api-node` encuentra PostgreSQL usando el nombre de servicio `postgres` como host y el puerto interno `5432`; no debe usar `localhost`, porque dentro del contenedor `localhost` apunta al propio contenedor de Node.
 
 Puedes comprobar la red desde el contenedor:
 
@@ -81,11 +81,13 @@ docker exec miniscanbim-api-node node -e "require('dns').promises.lookup('postgr
 ```powershell
 npm run dev
 npm run build
+npm run migrate
 npm start
 ```
 
 - `dev`: ejecuta TypeScript directamente con `tsx` y reinicia el proceso cuando cambia el código.
 - `build`: compila `src/` en JavaScript dentro de `dist/` mediante TypeScript.
+- `migrate`: ejecuta las migraciones SQL pendientes contra PostgreSQL.
 - `start`: ejecuta el JavaScript compilado.
 
 ### Elección de `tsx`
@@ -109,6 +111,23 @@ apps/node/
     ├── server.ts
     ├── config/
     │   └── env.ts
+    ├── database/
+    │   ├── migrate.ts
+    │   └── postgres.ts
+    ├── migrations/
+    │   └── 001_create_projects.sql
+    ├── models/
+    │   └── project.ts
+    ├── middleware/
+    │   └── error.middleware.ts
+    ├── errors/
+    │   └── app-error.ts
+    ├── repositories/
+    │   └── project.repository.ts
+    ├── services/
+    │   └── project.service.ts
+    ├── schemas/
+    │   └── project.schema.ts
     ├── controllers/
     │   └── health.controller.ts
     └── routes/
@@ -118,7 +137,13 @@ apps/node/
 - `package.json`: dependencias y scripts del proyecto.
 - `tsconfig.json`: reglas de compilación TypeScript.
 - `.env.example`: variables de entorno de ejemplo sin credenciales reales.
-- `src/config/env.ts`: carga `.env` y configura el puerto y host del servidor.
+- `src/config/env.ts`: carga `.env` y centraliza la configuración del servidor y PostgreSQL.
+- `src/database/postgres.ts`: crea un único connection pool reutilizable y expone la comprobación `SELECT 1`.
+- `migrations/`: contiene SQL versionado y reproducible. Una migración describe un cambio de esquema y el runner registra las versiones aplicadas.
+- `src/repositories/`: accede exclusivamente a PostgreSQL mediante consultas parametrizadas.
+- `src/services/`: contiene la lógica de aplicación del dominio.
+- `src/controllers/`: traduce HTTP a llamadas del servicio y construye respuestas HTTP.
+- `src/routes/`: conecta métodos y URLs con controllers.
 - `src/app.ts`: crea Express y registra middleware y rutas.
 - `src/server.ts`: inicia el servidor HTTP.
 - `src/routes/`: asigna URLs y métodos HTTP a controllers.
@@ -126,19 +151,48 @@ apps/node/
 - `Dockerfile`: define la imagen de desarrollo de la API y aprovecha la caché copiando primero los manifiestos de npm.
 - `.dockerignore`: evita enviar `node_modules`, `dist`, `.env`, logs y archivos del repositorio al contexto de build.
 
-## Endpoint disponible
+## Endpoints disponibles
 
 ```text
 GET /api/v1/health
+POST /api/v1/projects
+GET /api/v1/projects
+GET /api/v1/projects/:projectId
 ```
 
-Respuesta:
+El flujo de un proyecto es `Route → Controller → Service → Repository`. Zod valida el cuerpo de creación antes de llamar al service. El repository usa consultas parametrizadas (`$1`) para que los valores recibidos no se interpreten como SQL.
+
+Para ejecutar las migraciones dentro de Docker:
+
+```powershell
+docker exec miniscanbim-api-node npm run migrate
+```
+
+La migración crea `projects` con UUID generado por PostgreSQL, nombre y fechas de creación y actualización. En PostgreSQL 16, `gen_random_uuid()` forma parte de las funciones UUID del núcleo, por lo que no es necesario instalar `pgcrypto`.
+
+Respuesta cuando Node y PostgreSQL están disponibles:
 
 ```json
 {
-  "status": "ok"
+  "status": "ok",
+  "services": { "node": "ok", "postgres": "ok" }
 }
 ```
+
+### `pg` y el connection pool
+
+`pg` es el cliente de PostgreSQL para Node.js. Un connection pool mantiene y reutiliza varias conexiones, evitando abrir una conexión nueva en cada petición. En esta fase el pool solo ejecuta `SELECT 1` para comprobar que PostgreSQL está disponible.
+
+Si la base de datos no está disponible, el endpoint responde HTTP `503` sin exponer credenciales, stack traces ni detalles internos:
+
+```json
+{
+  "status": "degraded",
+  "services": { "node": "ok", "postgres": "unavailable" }
+}
+```
+
+El healthcheck de Docker consulta este endpoint, por lo que `api-node` solo se considera healthy cuando Node responde y PostgreSQL también supera `SELECT 1`.
 
 ## Responsabilidad de Express
 
